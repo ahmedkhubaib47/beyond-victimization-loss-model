@@ -1,0 +1,6 @@
+parameter,base_value,total_harm_at_low,total_harm_base,total_harm_at_high,swing,basis
+channel_recovery_rate,0.1,74091.30588235294,68147.11764705883,53286.64705882353,20804.65882352941,One-at-a-time scenario sensitivity; not a confidence interval.
+repeat_factor,0.45,58022.117647058825,68147.11764705883,78272.11764705883,20250.0,One-at-a-time scenario sensitivity; not a confidence interval.
+debt_fee_share,0.04,66930.5294117647,68147.11764705883,71391.35294117648,4460.823529411777,One-at-a-time scenario sensitivity; not a confidence interval.
+response_cost,900.0,67497.11764705883,68147.11764705883,70747.11764705883,3250.0,One-at-a-time scenario sensitivity; not a confidence interval.
+family_hours,15.0,67872.11764705883,68147.11764705883,69272.11764705883,1400.0,One-at-a-time scenario sensitivity; not a confidence interval.
