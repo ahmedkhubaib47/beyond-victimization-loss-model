@@ -3,8 +3,8 @@
 ## Validation status (honest)
 
 - **Implemented and unit-tested**: distribution math, interval
-  arithmetic, harm accounting, intervention ranking, CLI/report
-  generation (46 tests, all passing; see README).
+  arithmetic, harm accounting, intervention ranking, one-at-a-time
+  sensitivity over the assumption register, CLI/report generation (see README Testing section and CI status).
 - **Not validated**: every behavioral/economic parameter (recovery,
   downstream, repeat, efficacy) is a labeled scenario assumption. No
   partner data, pilot, or out-of-sample test has been run. Outputs are
@@ -22,7 +22,7 @@
   cap choice driving capped means.
 - Required before operational use: validation on the institution's own
   transaction/outcome data, backtesting of break-even probabilities,
-  sensitivity/tornado analysis over the assumption register, monitoring
+  monitoring
   for drift by channel and scam type, and documentation aligned with
   the institution's model-risk policy.
 - Uncertainty communication: low/base/high ranges and caveats must

@@ -87,3 +87,22 @@ For scam probability `p`, expected harm `H`, efficacy `e`, unit cost
 Replacing these ranges with partner-measured distributions is the
 validation roadmap in the README. Until then, any use of outputs must
 carry the ranges and labels with the numbers.
+
+## Sensitivity and calibration protocol
+
+`sensitivity_analysis` (CLI: `sensitivity`) moves each assumption to
+its low and high register values one at a time and ranks parameters by
+the swing in base total harm. For the $50,000 bank-transfer worked
+example, channel recovery rate and repeat factor dominate the swing;
+debt/fee share, response cost, and family time are second-order. That
+ordering is a data-collection priority list, not an uncertainty
+interval: no probabilities are assigned to assumption values.
+
+Calibration/backtest protocol (not yet run; requires later-year or
+partner data): (1) fit severity families to one FTC year and check
+tail-share and quantile predictions against the next; (2) compare
+implied totals with FTC/AARP/CFPB/SHED benchmarks without summing
+overlapping systems; (3) replace recovery/repeat/efficacy ranges with
+partner-measured distributions and re-rank interventions; (4) report
+where assumption ranges failed to bracket measured values. Until those
+checks exist, outputs are scenarios for research and policy design.

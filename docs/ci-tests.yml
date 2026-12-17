@@ -1,3 +1,5 @@
+# Reference mirror of .github/workflows/tests.yml (the live workflow).
+# Kept for documentation; edit the workflow file to change CI.
 name: tests
 
 on:

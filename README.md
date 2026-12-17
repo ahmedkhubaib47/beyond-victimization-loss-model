@@ -3,6 +3,10 @@
 **What scams cost older victims beyond the money sent — and where prevention
 buys the most harm reduction per false positive.**
 
+Author: Ahmed Khubaib — MS in Quantitative Risk Analysis and
+Management, Georgia State University (expected May 2027); BSc (Hons)
+Management Science, LUMS.
+
 Status: **research in progress, public-data v1.** A runnable scenario model
 built on cited public aggregates, with every assumption labeled as an
 assumption. It is not empirically validated on bank or agency partner data,
@@ -65,7 +69,8 @@ target prevention where it matters most.
    SAR figures overlap and are never summed; bank-side cost multipliers
    are never applied to victim losses.
 6. **CLI + report bundle** (`cli.py`, `report.py`) — `assess`, `rank`,
-   `grid`, `inputs`, and `report` commands producing CSV/JSON tables and
+   `grid`, `sensitivity` (one-at-a-time tornado over the assumption
+   register), `inputs`, and `report` commands producing CSV/JSON tables and
    a markdown/HTML summary with caveats inline.
 
 ## Worked example (actual output, scenario assumptions)
@@ -86,7 +91,11 @@ $150k liquid wealth, $45k income):
   scam probabilities from 0.02% to 0.53%.
 
 These are scenario calculations under the labeled assumption ranges in
-`harm.py`/`interventions.py`, not measured effect sizes.
+`harm.py`/`interventions.py`, not measured effect sizes. The
+`sensitivity` command shows which assumptions drive that total: for the
+worked example, channel recovery rate (swing $20,805) and repeat factor
+($20,250) dominate; debt/fee share, response cost, and family time move
+the total far less. That ordering is the data-collection priority list.
 
 ## Quickstart
 
@@ -95,6 +104,7 @@ python -m pip install -r requirements.txt
 PYTHONPATH=src python -m beyond_victimization assess --amount 50000 --channel bank_transfer --scam-type investment
 PYTHONPATH=src python -m beyond_victimization rank --amount 50000 --p-scam 0.05
 PYTHONPATH=src python -m beyond_victimization grid
+PYTHONPATH=src python -m beyond_victimization sensitivity --amount 50000
 PYTHONPATH=src python -m beyond_victimization inputs
 PYTHONPATH=src python -m beyond_victimization report --out results/report
 PYTHONPATH=src python -m unittest discover -s tests -v
@@ -120,15 +130,16 @@ Worked examples for agency and bank users are in `examples/`.
 
 ## Testing
 
-46 tests (unittest) covering spliced-distribution math against analytic
+50 tests (unittest) covering spliced-distribution math against analytic
 values (CDF continuity at the splice, quantile/CDF inversion, density
 integration, Pareto tail quantile), model-choice comparison, seeded
 bootstrap reproducibility, reporting-interval ordering and reweighting,
 harm-component ordering/monotonicity/channel and repeat-factor ordering,
-intervention break-even sign flips, input provenance validation, CLI
-end-to-end, and report-bundle generation/reproducibility. All 46 pass.
-The CI workflow definition (`docs/ci-tests.yml`, Python 3.11/3.12) can be
-enabled by copying it to `.github/workflows/tests.yml`.
+intervention break-even sign flips, sensitivity ordering and bracketing,
+input provenance validation, CLI end-to-end, and report-bundle
+generation/reproducibility. All 50 pass locally, and GitHub Actions CI
+(`.github/workflows/tests.yml`, Python 3.11/3.12) is enabled and
+passing; `docs/ci-tests.yml` is a reference mirror of that workflow.
 
 ## Limitations (read before using any number)
 
@@ -148,6 +159,25 @@ enabled by copying it to `.github/workflows/tests.yml`.
 - Age-based friction carries fairness, autonomy, and customer-harm
   risks; false-positive harm is modeled explicitly for that reason.
 
+## How an agency or institution would use this
+
+- **Agency / aging network:** run `grid` and `rank` over scam types and
+  channels to see where expected harm concentrates, then aim education,
+  hotline staffing, and APS triage at those cells — carrying the ranges,
+  not point values, into any allocation decision.
+- **Bank / credit union / brokerage:** run `assess` and `rank` at your
+  own amount thresholds to compare warning, step-up, trusted-contact,
+  hold, and reimbursement options by harm averted per false positive,
+  then replace the assumption ranges with your measured recovery,
+  repeat, and efficacy rates before setting any operational threshold.
+- **What a partner would need to supply to validate it:** de-identified
+  attempted/completed scam payments by channel and scam type, actions
+  taken (warning/hold/trusted contact), recovery/reimbursement outcomes,
+  repeat attempts, and downstream account outcomes; for agencies, case
+  and public-benefit costs. No individual customer scoring is supported
+  without that validation and fairness/legal review (see
+  `docs/model_risk_and_fairness.md`).
+
 ## Roadmap to validation
 
 1. Partner data: one bank/brokerage or payment firm (attempted/completed
@@ -160,3 +190,9 @@ enabled by copying it to `.github/workflows/tests.yml`.
    benchmarking against FTC/AARP/CFPB/SHED totals; fairness audit.
 4. Pilot intervention efficacy measurement before any threshold is
    recommended operationally.
+
+## Citation and copyright
+
+Citation metadata is in `CITATION.cff`. Copyright © 2026 Ahmed Khubaib.
+All rights reserved; no license is granted at this time. Cited public
+figures remain the property of their respective publishers.

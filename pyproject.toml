@@ -7,12 +7,24 @@ name = "beyond-victimization-loss-model"
 version = "0.1.0"
 description = "Beyond Victimization loss model: what scams cost older victims beyond the money sent, for prevention targeting by agencies and financial institutions."
 readme = "README.md"
+authors = [{ name = "Ahmed Khubaib" }]
+keywords = ["elder fraud", "scam losses", "severity modeling", "prevention targeting", "quantitative risk"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.0",
     "scipy>=1.11",
 ]
+
+[project.urls]
+Repository = "https://github.com/ahmedkhubaib47/beyond-victimization-loss-model"
 
 [project.scripts]
 beyond-victimization = "beyond_victimization.cli:main"

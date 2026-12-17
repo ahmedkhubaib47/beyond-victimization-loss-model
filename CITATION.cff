@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Beyond Victimization Loss Model"
+message: "If you use this model, please cite it as below."
+type: software
+authors:
+  - family-names: Khubaib
+    given-names: Ahmed
+    affiliation: "Georgia State University"
+version: 0.1.0
+date-released: 2026-12-17
+repository-code: "https://github.com/ahmedkhubaib47/beyond-victimization-loss-model"
+abstract: >-
+  Scenario model of what scams cost older victims beyond the money sent:
+  spliced severity distribution, reporting-bias intervals, separate
+  beyond-money-sent harm ranges, and intervention ranking by expected
+  harm averted per false positive, for prevention targeting by agencies
+  and financial institutions. Research in progress, public-data v1;
+  assumption ranges are labeled scenarios, not empirical estimates.
