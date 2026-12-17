@@ -18,6 +18,26 @@ in global accounting. Downstream, time, and response costs are real
 resource costs. `victim_harm`, `social_resource_cost`, and `total_harm`
 are reported separately, each as low/base/high.
 
+## Notation
+
+- `A`: gross amount sent; `X`: random loss severity.
+- `u`: splice threshold; `p_tail = P(X >= u)`; body family below `u`,
+  Pareto/generalized-Pareto tail at or above `u`.
+- `r`: channel recovery rate (range); unrecovered `U = A(1 - r)`.
+- `k`: scam-type repeat-extraction factor; `f`: victim fragility index.
+- `H`: expected total harm if scam (low/base/high); `p`: scam
+  probability; `e`, `c`, `f_fp`: intervention efficacy, unit cost, and
+  false-positive customer harm. Break-even `p* = (c + f_fp)/(eH + f_fp)`.
+
+Identification assumptions: (i) severity families are compared, not
+selected, because aggregates do not identify one family; (ii) reporting
+propensity is scenario-specified by loss band, not estimated from
+complaint data alone; (iii) recovery, repeat, downstream, and efficacy
+parameters are assumption ranges ordered by qualitative evidence until
+partner data identify them; (iv) health effects enter as a
+non-monetized band because no identified dose-response is available.
+Each assumption is listed with its sensitivity below.
+
 ## Severity model
 
 Spliced distribution: truncated lognormal/gamma/Weibull body below
@@ -74,15 +94,15 @@ For scam probability `p`, expected harm `H`, efficacy `e`, unit cost
 
 ## Assumption register (all values are scenarios, not estimates)
 
-| Parameter | Location | Basis |
-|---|---|---|
-| Channel recovery ranges | `harm.DEFAULT_RECOVERY_RATES` | Ordered by rail reversibility; no public U.S. channel×age recovery table exists |
-| Repeat factors | `harm.DEFAULT_REPEAT_FACTORS` | Qualitative repeat-victimization evidence by script type |
-| Debt/fee share 1%/4%/12% | `HarmAssumptions` | Scenario range; FINRA indirect-cost incidence is not a dose-response |
-| Family hours 4/15/60 at $25/h | `HarmAssumptions` | Scenario range pending victim/caregiver survey |
-| Response cost $250/$900/$3,500 | `HarmAssumptions` | Scenario range; APS case-cost studies are state- and selection-specific |
-| Intervention efficacies/costs | `interventions.DEFAULT_INTERVENTIONS` | Scenario values pending pilot measurement |
-| Reporting propensity defaults | `reporting.reporting_probability` | Illustrative, roughly matching FTC band rates |
+| Parameter | Location | Basis | Sensitivity (worked example) |
+|---|---|---|---|
+| Channel recovery ranges | `harm.DEFAULT_RECOVERY_RATES` | Ordered by rail reversibility; no public U.S. channel×age recovery table exists | Dominant: swing $20,805 |
+| Repeat factors | `harm.DEFAULT_REPEAT_FACTORS` | Qualitative repeat-victimization evidence by script type | Dominant: swing $20,250 |
+| Debt/fee share 1%/4%/12% | `HarmAssumptions` | Scenario range; FINRA indirect-cost incidence is not a dose-response | Second-order: swing $4,461 |
+| Family hours 4/15/60 at $25/h | `HarmAssumptions` | Scenario range pending victim/caregiver survey | Second-order: swing $1,400 |
+| Response cost $250/$900/$3,500 | `HarmAssumptions` | Scenario range; APS case-cost studies are state- and selection-specific | Second-order: swing $3,250 |
+| Intervention efficacies/costs | `interventions.DEFAULT_INTERVENTIONS` | Scenario values pending pilot measurement | Ranking/break-even only; not in total harm |
+| Reporting propensity defaults | `reporting.reporting_probability` | Illustrative, roughly matching FTC band rates | Scales national intervals; not in per-payment harm |
 
 Replacing these ranges with partner-measured distributions is the
 validation roadmap in the README. Until then, any use of outputs must

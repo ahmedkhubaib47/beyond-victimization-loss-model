@@ -5,12 +5,53 @@ buys the most harm reduction per false positive.**
 
 Author: Ahmed Khubaib — MS in Quantitative Risk Analysis and
 Management, Georgia State University (expected May 2027); BSc (Hons)
-Management Science, LUMS.
+Management Science, LUMS · [LinkedIn](https://www.linkedin.com/in/ahmed-khubaib47)
 
 Status: **research in progress, public-data v1.** A runnable scenario model
 built on cited public aggregates, with every assumption labeled as an
 assumption. It is not empirically validated on bank or agency partner data,
 and it does not claim to be.
+
+## Abstract
+
+Scam losses among older adults are heavy-tailed and only partly
+recoverable, and the harm extends beyond the amount sent. This
+repository implements a scenario model that (i) represents loss severity
+with spliced body/tail distributions and reports disagreement across
+families, (ii) converts reported losses into underreporting intervals
+rather than point totals, (iii) accounts separately for unrecovered
+transfer, repeat extraction, downstream financial costs, family time,
+and response costs, with health effects kept non-monetized by default,
+and (iv) ranks prevention interventions by expected harm averted per
+false positive. All public inputs are provenance-tracked; all
+channel-recovery, downstream, repeat, and efficacy parameters are
+labeled scenario assumptions pending partner data. The model is a
+research and policy-design tool, not an empirically validated predictor.
+
+## Contributions
+
+1. A severity-first formulation of elder-scam harm: quantiles, expected
+   shortfall, and dollar shares above $10k/$50k/$100k, with model-choice
+   disagreement treated as a primary output because published aggregates
+   do not identify a single distribution.
+2. Reporting-bias intervals in place of single-point national totals,
+   following the structure of the FTC underreporting method.
+3. Separate beyond-money-sent harm accounting (unrecovered, repeat,
+   downstream, time, response; health non-monetized by default), with
+   transfers distinguished from real resource costs.
+4. A prevention-targeting layer that ranks warnings, verification,
+   trusted-contact escalation, holds, branch escalation, and
+   reimbursement by expected net benefit and break-even scam probability.
+5. A provenance-tracked input set and one-command, seeded reproduction
+   of every table and figure.
+
+**Non-claims.** This project does not claim to be the first estimate of
+total elder-fraud cost, does not produce a single national total, does
+not estimate causal health or mortality effects, does not sum
+overlapping FTC/IC3/SAR systems, and does not apply bank-side cost
+multipliers to victim losses. It is not validated for individual
+customer scoring or operational thresholds without partner data and
+fairness/legal review.
 
 ## Why this exists
 
@@ -97,6 +138,57 @@ worked example, channel recovery rate (swing $20,805) and repeat factor
 ($20,250) dominate; debt/fee share, response cost, and family time move
 the total far less. That ordering is the data-collection priority list.
 
+## Related work
+
+| Source | What it establishes | What it does not provide |
+|---|---|---|
+| FTC, *Protecting Older Consumers 2024–2025* [1] | Reported 60+ losses ($2.4B, 2024), median $900, tail concentration (about 5% of loss reports over $100k = 68% of dollars), underreporting interval $10.1–$81.5B | Downstream costs; channel recovery; fitted severity distribution; targeting thresholds |
+| AARP BankSafe/NORC (2023) [2] | $28.3B/year elder financial exploitation estimate, including known perpetrators; beyond-money costs narrated | Monetized downstream costs; severity tail; channel model |
+| FINRA Foundation (2015) [3] | Non-traditional costs are common (65% serious non-financial cost, age 25+, n=600) | Older-specific, severity- or channel-conditional dose-response |
+| CFPB SAR study (2019) [4] | Institution-detected severity (average loss $41,800 over 70; 7% over $100k) | Population totals; recovery outcomes; downstream costs |
+| FBI IC3 elder fraud (2024) [5] | Reported internet-crime losses, 60+ ($4.885B; 147,127 complaints) | Non-overlapping totals (overlaps FTC); downstream costs |
+| UK Payment Systems Regulator [6] | Channel recovery under an APP reimbursement mandate (88% of claimed money returned, first nine months; £85,000 cap) | U.S. baseline; older-specific downstream costs |
+| GAO-21-90 [7] | Comprehensive total-cost data do not exist; NAMRS collects no cost data | The missing measurement itself |
+| LexisNexis True Cost of Fraud (2026) [8] | Bank-side firm cost ($5.47 per $1 of fraud) | Victim-side harm; must not be applied to victim losses |
+
+State Adult Protective Services cost studies have costed agency and
+public-benefit response for APS-selected cases, and cost-of-crime and
+operational-risk loss-distribution methods supply the accounting and
+frequency/severity antecedents adapted here; no figures from those
+literatures are used as inputs, because their populations and estimands
+differ. The contribution of this repository is the joint, decision-
+oriented combination — severity tail, reporting intervals, separate
+beyond-transfer accounting, and intervention ranking — not any single
+component.
+
+## Figures
+
+All figures are generated from model outputs by
+`scripts/reproduce.py` under the labeled scenario assumptions.
+
+![Figure 1. Severity model-choice disagreement on the labeled synthetic demo sample.](results/figures/fig1_severity_model_choice.svg)
+
+*Figure 1. Dollar shares above $10k and $100k disagree across spliced
+families fitted to the same synthetic demo sample; that disagreement is
+reported rather than resolved by assertion.*
+
+![Figure 2. Harm decomposition for the worked example.](results/figures/fig2_harm_decomposition.svg)
+
+*Figure 2. Low/base/high harm decomposition for a $50,000 bank-transfer
+investment scam. Health effects are excluded (non-monetized band: high).*
+
+![Figure 3. Sensitivity tornado.](results/figures/fig3_sensitivity_tornado.svg)
+
+*Figure 3. One-at-a-time sensitivity of total harm. Channel recovery
+and repeat factor dominate; swings are scenario ranges, not confidence
+intervals. Table: `results/report/sensitivity_tornado.csv`.*
+
+![Figure 4. Intervention ranking.](results/figures/fig4_intervention_ranking.svg)
+
+*Figure 4. Expected net benefit per flagged payment at an assumed 5%
+scam probability, with break-even probabilities. Efficacies and costs
+are scenario assumptions.*
+
 ## Quickstart
 
 ```bash
@@ -109,6 +201,14 @@ PYTHONPATH=src python -m beyond_victimization inputs
 PYTHONPATH=src python -m beyond_victimization report --out results/report
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
+
+Reproduce every table and figure with one seeded command (Python 3.11/3.12; dependencies in `requirements.txt`):
+
+```bash
+PYTHONPATH=src python scripts/reproduce.py
+```
+
+Outputs are deterministic under seed 20261217; rerunning regenerates `results/report/` (including `sensitivity_tornado.csv`) and `results/figures/` identically.
 
 Or install the package: `python -m pip install .` then
 `beyond-victimization assess --amount 50000`.
@@ -126,18 +226,22 @@ Worked examples for agency and bank users are in `examples/`.
   fairness and model-risk notes for institutional users.
 - `examples/` — agency targeting and bank friction-threshold examples.
 - `results/report/` — generated worked-example bundle (CSV/JSON/md/html).
+- `results/figures/` — deterministic SVG figures from model outputs.
+- `scripts/reproduce.py` — one-command reproduction of all results.
+- `CHANGELOG.md`, `CONTRIBUTING.md` — version history and contribution terms.
 - `tests/` — unit, integration, property, and CLI end-to-end tests.
 
 ## Testing
 
-50 tests (unittest) covering spliced-distribution math against analytic
+52 tests (unittest) covering spliced-distribution math against analytic
 values (CDF continuity at the splice, quantile/CDF inversion, density
 integration, Pareto tail quantile), model-choice comparison, seeded
 bootstrap reproducibility, reporting-interval ordering and reweighting,
 harm-component ordering/monotonicity/channel and repeat-factor ordering,
 intervention break-even sign flips, sensitivity ordering and bracketing,
-input provenance validation, CLI end-to-end, and report-bundle
-generation/reproducibility. All 50 pass locally, and GitHub Actions CI
+input provenance validation, CLI end-to-end, report-bundle
+generation/reproducibility, and deterministic figure generation
+(byte-identical SVG output across reruns). All 52 pass locally, and GitHub Actions CI
 (`.github/workflows/tests.yml`, Python 3.11/3.12) is enabled and
 passing; `docs/ci-tests.yml` is a reference mirror of that workflow.
 
@@ -193,6 +297,56 @@ passing; `docs/ci-tests.yml` is a reference mirror of that workflow.
 
 ## Citation and copyright
 
-Citation metadata is in `CITATION.cff`. Copyright © 2026 Ahmed Khubaib.
-All rights reserved; no license is granted at this time. Cited public
-figures remain the property of their respective publishers.
+Citation metadata is in `CITATION.cff`. If you use this model, please
+cite it as:
+
+```bibtex
+@software{khubaib_beyond_victimization_2026,
+  author  = {Khubaib, Ahmed},
+  title   = {Beyond Victimization Loss Model},
+  version = {0.2.0},
+  year    = {2026},
+  url     = {https://github.com/ahmedkhubaib47/beyond-victimization-loss-model},
+  note    = {Research in progress, public-data v1; scenario assumptions
+             are labeled and are not empirical estimates}
+}
+```
+
+Copyright © 2026 Ahmed Khubaib. All rights reserved; no license is
+granted at this time (see `CONTRIBUTING.md`). Cited public figures
+remain the property of their respective publishers.
+
+## References
+
+[1] Federal Trade Commission. *Protecting Older Consumers 2024–2025.*
+December 1, 2025.
+https://www.govinfo.gov/content/pkg/CMR-FT1-00197928/pdf/CMR-FT1-00197928.pdf
+
+[2] AARP BankSafe and NORC at the University of Chicago. *The Scope of
+Elder Financial Exploitation: What It Costs Victims.* 2023.
+https://www.aarp.org/content/dam/aarp/money/scams-and-fraud/2023/true-cost-elder-financial-exploitation.doi.10.26419-2Fppi.00194.001.pdf
+
+[3] FINRA Investor Education Foundation. *Non-Traditional Costs of
+Financial Fraud.* 2015.
+https://finrafoundation.org/sites/finrafoundation/files/non-traditional-costs-financial-fraud_0_0.pdf
+
+[4] Consumer Financial Protection Bureau. Elder financial exploitation
+suspicious activity report study. 2019.
+https://www.consumerfinance.gov/archive/blog/financial-institutions-report-widespread-elder-financial-abuse/
+
+[5] Federal Bureau of Investigation, Internet Crime Complaint Center.
+Elder fraud reporting, 2024 (via AARP summary of the IC3 release).
+https://www.aarp.org/money/scams-fraud/fbi-report-fraud-2024/
+
+[6] UK Payment Systems Regulator. One-year update on APP scam
+reimbursement. https://www.psr.org.uk/news-and-updates/latest-news/news/one-year-on-impact-of-app-reimbursement-on-victims/
+
+[7] U.S. Government Accountability Office. *Elder Justice* (GAO-21-90).
+https://www.gao.gov/products/gao-21-90
+
+[8] LexisNexis Risk Solutions. *True Cost of Fraud.* 2026.
+https://lexisnexisrisk.com/en-us/business-services/press-room/2026/tcof-ai-assisted-attacks
+
+All web sources accessed December 17, 2026. Exact figure definitions,
+populations, and notes are in `data/beyond_inputs.json` and
+`docs/data_provenance.md`.
