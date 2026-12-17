@@ -24,7 +24,7 @@ carries low/base/high ranges from those assumption ranges.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 CHANNELS = (
     "bank_transfer",
@@ -299,3 +299,75 @@ def assess_payment(
         retirement=retirement_shortfall(unrecovered[1], profile),
         fragility=fragility,
     )
+
+
+def sensitivity_analysis(
+    amount: float,
+    channel: str = "bank_transfer",
+    scam_type: str = "investment",
+    profile: VictimProfile | None = None,
+    assumptions: HarmAssumptions | None = None,
+) -> list[dict]:
+    """One-at-a-time (tornado) sensitivity of base total harm.
+
+    Each assumption is moved to its low and high register values
+    (`total_harm_at_low`/`at_high` refer to the parameter value, so for
+    recovery rate the low-parameter end gives the higher harm) while
+    the others stay at base, so users can see which assumptions drive
+    the answer before quoting it. This is a scenario diagnostic, not
+    an uncertainty interval: it does not assign probabilities to the
+    assumption values.
+    """
+    profile = profile or VictimProfile()
+    base_assumptions = assumptions or HarmAssumptions()
+    base = assess_payment(amount, channel, scam_type, profile, base_assumptions)
+    base_total = base.total_harm[1]
+
+    def variant(**changes) -> float:
+        changed = replace(base_assumptions, **changes)
+        return assess_payment(amount, channel, scam_type, profile, changed).total_harm[1]
+
+    rec = base_assumptions.recovery_rates[channel]
+    repeat = base_assumptions.repeat_factors[scam_type]
+    rows = [
+        ("channel_recovery_rate", rec[1],
+         variant(recovery_rates={**base_assumptions.recovery_rates,
+                                 channel: (rec[0], rec[0], rec[2])}),
+         variant(recovery_rates={**base_assumptions.recovery_rates,
+                                 channel: (rec[0], rec[2], rec[2])})),
+        ("repeat_factor", repeat,
+         variant(repeat_factors={**base_assumptions.repeat_factors,
+                                 scam_type: repeat * 0.5}),
+         variant(repeat_factors={**base_assumptions.repeat_factors,
+                                 scam_type: repeat * 1.5})),
+        ("debt_fee_share", base_assumptions.debt_fee_share[1],
+         variant(debt_fee_share=(base_assumptions.debt_fee_share[0],) * 2
+                 + (base_assumptions.debt_fee_share[2],)),
+         variant(debt_fee_share=(base_assumptions.debt_fee_share[0],
+                                 base_assumptions.debt_fee_share[2],
+                                 base_assumptions.debt_fee_share[2]))),
+        ("family_hours", base_assumptions.family_hours[1],
+         variant(family_hours=(base_assumptions.family_hours[0],) * 2
+                 + (base_assumptions.family_hours[2],)),
+         variant(family_hours=(base_assumptions.family_hours[0],
+                               base_assumptions.family_hours[2],
+                               base_assumptions.family_hours[2]))),
+        ("response_cost", base_assumptions.response_cost[1],
+         variant(response_cost=(base_assumptions.response_cost[0],) * 2
+                 + (base_assumptions.response_cost[2],)),
+         variant(response_cost=(base_assumptions.response_cost[0],
+                                base_assumptions.response_cost[2],
+                                base_assumptions.response_cost[2]))),
+    ]
+    result = []
+    for name, base_value, low_total, high_total in rows:
+        result.append({
+            "parameter": name,
+            "base_value": base_value,
+            "total_harm_at_low": low_total,
+            "total_harm_base": base_total,
+            "total_harm_at_high": high_total,
+            "swing": abs(high_total - low_total),
+            "basis": "One-at-a-time scenario sensitivity; not a confidence interval.",
+        })
+    return sorted(result, key=lambda row: row["swing"], reverse=True)

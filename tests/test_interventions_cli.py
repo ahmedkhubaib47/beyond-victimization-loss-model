@@ -99,6 +99,13 @@ class CliAndReportTests(unittest.TestCase):
         code, _ = self.run_cli(["assess", "--amount", "-5"])
         self.assertEqual(code, 2)
 
+    def test_cli_sensitivity_json(self):
+        code, out = self.run_cli(["sensitivity", "--amount", "50000"])
+        self.assertEqual(code, 0)
+        rows = json.loads(out)
+        self.assertEqual(len(rows), 5)
+        self.assertIn("not a confidence interval", rows[0]["basis"])
+
     def test_report_bundle_end_to_end(self):
         with tempfile.TemporaryDirectory() as tmp:
             paths = build_report(tmp, amount=25_000.0, seed=99)

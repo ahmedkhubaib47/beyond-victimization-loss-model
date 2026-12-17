@@ -17,6 +17,7 @@ from .harm import (
     assess_payment,
     health_risk_band,
     retirement_shortfall,
+    sensitivity_analysis,
 )
 from .inputs import InputDataError, get_figure, load_inputs
 from .interventions import (
@@ -73,5 +74,6 @@ __all__ = [
     "retirement_shortfall",
     "reweight_for_reporting",
     "scenario_grid",
+    "sensitivity_analysis",
     "targeting_grid",
 ]

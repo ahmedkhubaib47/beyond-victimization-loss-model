@@ -1,4 +1,4 @@
-"""Command-line interface: assess, rank, grid, inputs, report."""
+"""Command-line interface: assess, rank, grid, sensitivity, inputs, report."""
 
 from __future__ import annotations
 
@@ -6,7 +6,13 @@ import argparse
 import json
 import sys
 
-from .harm import CHANNELS, DEFAULT_REPEAT_FACTORS, VictimProfile, assess_payment
+from .harm import (
+    CHANNELS,
+    DEFAULT_REPEAT_FACTORS,
+    VictimProfile,
+    assess_payment,
+    sensitivity_analysis,
+)
 from .inputs import load_inputs
 from .interventions import rank_interventions, targeting_grid
 from .report import build_report
@@ -54,6 +60,11 @@ def main(argv: list[str] | None = None) -> int:
         "--scam-type", choices=sorted(DEFAULT_REPEAT_FACTORS), default="investment"
     )
 
+    p_sens = sub.add_parser(
+        "sensitivity", help="one-at-a-time sensitivity of total harm"
+    )
+    _add_payment_args(p_sens)
+
     sub.add_parser("inputs", help="list provenance-tracked cited inputs")
 
     p_report = sub.add_parser("report", help="generate report bundle")
@@ -78,6 +89,11 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "grid":
             frame = targeting_grid(scam_type=args.scam_type, p_scam=args.p_scam)
             print(frame.to_string(index=False))
+        elif args.command == "sensitivity":
+            rows = sensitivity_analysis(
+                args.amount, args.channel, args.scam_type, _profile(args)
+            )
+            print(json.dumps(rows, indent=2))
         elif args.command == "inputs":
             for row in load_inputs():
                 print(f"{row['id']}: {row['value']} {row['unit']} — {row['source']}")

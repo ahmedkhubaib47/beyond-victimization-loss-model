@@ -140,3 +140,31 @@ class HarmTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SensitivityTests(unittest.TestCase):
+    def test_tornado_sorted_and_brackets_base(self):
+        from beyond_victimization.harm import sensitivity_analysis
+
+        rows = sensitivity_analysis(50_000, "bank_transfer", "investment")
+        self.assertEqual(len(rows), 5)
+        swings = [r["swing"] for r in rows]
+        self.assertEqual(swings, sorted(swings, reverse=True))
+        for row in rows:
+            lo = min(row["total_harm_at_low"], row["total_harm_at_high"])
+            hi = max(row["total_harm_at_low"], row["total_harm_at_high"])
+            self.assertLessEqual(lo, row["total_harm_base"])
+            self.assertLessEqual(row["total_harm_base"], hi)
+
+    def test_recovery_low_parameter_means_higher_harm(self):
+        from beyond_victimization.harm import sensitivity_analysis
+
+        rows = sensitivity_analysis(50_000, "bank_transfer", "investment")
+        recovery = next(r for r in rows if r["parameter"] == "channel_recovery_rate")
+        self.assertGreater(recovery["total_harm_at_low"], recovery["total_harm_at_high"])
+
+    def test_sensitivity_rejects_bad_amount(self):
+        from beyond_victimization.harm import sensitivity_analysis
+
+        with self.assertRaises(ValueError):
+            sensitivity_analysis(-1)
