@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "beyond-victimization-loss-model"
-version = "0.1.0"
+version = "0.2.0"
 description = "Beyond Victimization loss model: what scams cost older victims beyond the money sent, for prevention targeting by agencies and financial institutions."
 readme = "README.md"
 authors = [{ name = "Ahmed Khubaib" }]
@@ -21,6 +21,7 @@ dependencies = [
     "numpy>=1.26",
     "pandas>=2.0",
     "scipy>=1.11",
+    "matplotlib>=3.8",
 ]
 
 [project.urls]
