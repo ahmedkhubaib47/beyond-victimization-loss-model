@@ -295,7 +295,7 @@ passing; `docs/ci-tests.yml` is a reference mirror of that workflow.
 4. Pilot intervention efficacy measurement before any threshold is
    recommended operationally.
 
-## Citation and copyright
+## Citation and license
 
 Citation metadata is in `CITATION.cff`. If you use this model, please
 cite it as:
@@ -312,9 +312,9 @@ cite it as:
 }
 ```
 
-Copyright © 2026 Ahmed Khubaib. All rights reserved; no license is
-granted at this time (see `CONTRIBUTING.md`). Cited public figures
-remain the property of their respective publishers.
+Code: MIT. Data: CC BY 4.0. See `LICENSE` and `LICENSE-DATA`.
+Cited public figures remain the property of their respective
+publishers.
 
 ## References
 

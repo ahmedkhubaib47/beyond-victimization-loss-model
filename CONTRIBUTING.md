@@ -2,14 +2,10 @@
 
 Thank you for your interest in the Beyond Victimization Loss Model.
 
-## License status (read first)
+## License
 
-Copyright © 2026 Ahmed Khubaib. All rights reserved; **no license is
-granted at this time**. The repository is public for research review and
-citation. Contributions are accepted only by prior permission from the
-author, and submitting a contribution does not grant any license to the
-project or transfer ownership. Please open an issue or contact the
-author before preparing a pull request.
+Code: MIT. Data: CC BY 4.0. See `LICENSE` and `LICENSE-DATA`.
+Contributions are accepted under the same terms.
 
 ## What contributions are most useful
 
